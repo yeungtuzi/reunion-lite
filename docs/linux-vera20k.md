@@ -16,24 +16,27 @@ macOS 用 CrossOver，Linux 用 **Wine-FEX**（Proton + FEX-Emu）。
   （gamemd 读 ANSI 代码页，VERA 读 UTF-8）
 - 从 `Mod&AI/*/aimd.ini` 注入 AI 根到 `Run/aimd.ini`
 - 写出 `Run/config.toml`：`ra2_dir` 用正斜杠（反斜杠会被 TOML 当成非法转义）
-- 游戏速度映射：启动器 0..6 表示慢→快；`yeungtuzi/vera20k` 的 `main` 已带
-  pacer 补丁（6 = 不限制、5 = 60 Hz），所以 `spawn.ini` 与 `VERA.INI` 都直接
-  写启动器的 0..6 值
-- 环境变量：`RA2_DIR`、`RA2_SPAWN_INI`、`VERA_TOLERANT_AI=1`、
-  `VERA_FPS_CAP=60`、`VERA_FPS_CAP_IDLE=60`、`LANG=zh_CN.GBK`
+- 游戏速度映射：启动器 0..6 表示慢→快；引擎 0.5.0 的原生方向是
+  0 = 不限制（最快）、1 ≈ 60 Hz、6 = 最慢，所以 `SpawnText`、
+  `spawn-vera.ini` 与 `VERA.INI` 一律写取反后的 `6-uiSpeed`
+- 环境变量：`RA2_DIR`、`RA2_SPAWN_INI`、`LANG=zh_CN.GBK`；旧的
+  `VERA_TOLERANT_AI=1`、`VERA_FPS_CAP=60`、`VERA_FPS_CAP_IDLE=60`
+  仍会传递但 0.5.0 已忽略（AIMD 容忍与帧率节奏由引擎原生处理）
 - `movies03.mix` 缺失时补一个合法的空 MIX（Reunion 的合并资源里不带基础版电影包）
 
-## 需要的 VERA20K 补丁
+## AIMD 容忍：从补丁到内置
 
-Reunion 的战役 AIMD 里会引用当前 RuleSet 不认识的成员（自定义单位/改名类型），
-上游 `install_team_ai_registry` 会直接拒绝整个安装，导致地图加载失败：
+Reunion 的战役 AIMD 里会引用当前 RuleSet 不认识的成员（自定义单位/改名类型）。
+0.3.8 时代的上游 `install_team_ai_registry` 会直接拒绝整个安装，导致地图加载失败：
 
 ```
 active YR aimd.ini failed RuleSet resolution: [UnknownTaskForceMember ...]
 ```
 
-修复在 `yeungtuzi/vera20k` 的 `linux-tolerant-ai` 分支：设置 `VERA_TOLERANT_AI=1`
-时保留其余 team AI、丢弃未知成员。没有该补丁时引擎会在载入地图后退出。
+修复原先在 `linux-tolerant-ai` 分支（`VERA_TOLERANT_AI=1`：保留其余
+team AI、丢弃未知成员）。0.5.0 已内置：`registry_install.rs` 只丢弃未知成员、
+保留其余，`UnknownTaskForceMember` 降级为诊断而非致命错误，该分支与环境变量
+随之退役。
 
 ## 画面 / 日志 / 音频
 

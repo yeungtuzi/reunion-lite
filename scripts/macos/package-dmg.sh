@@ -8,6 +8,7 @@ VERSION="$(tr -d "\r\n" < "$ROOT/VERSION")"
 DIST="$ROOT/dist"
 STAGE="$ROOT/build/macos/dmg"
 COMMIT="$(git -C "$VERA_SRC" rev-parse --short=10 HEAD)"
+VERA_BRANCH="${VERA20K_REF:-$(git -C "$VERA_SRC" symbolic-ref --short -q HEAD 2>/dev/null || echo HEAD)}"
 
 "$ROOT/scripts/macos/build-app.sh"
 VERA20K_SRC="$VERA_SRC" "$ROOT/scripts/macos/build-vera20k-app.sh"
@@ -26,8 +27,8 @@ for extra in LGPL-2.1-or-later.txt THIRD_PARTY_LICENSES.html; do
     fi
 done
 
-SRC_TAR="$STAGE/Source/vera20k-trainer-${COMMIT}-source.tar.gz"
-git -C "$VERA_SRC" archive --format=tar.gz --prefix="vera20k-trainer-${COMMIT}/" \
+SRC_TAR="$STAGE/Source/vera20k-${COMMIT}-source.tar.gz"
+git -C "$VERA_SRC" archive --format=tar.gz --prefix="vera20k-${COMMIT}/" \
     -o "$SRC_TAR" HEAD
 
 cat > "$STAGE/SOURCE.txt" <<SOURCE
@@ -40,10 +41,10 @@ ReunionLite.app — Apache License 2.0
 
 VERA20K.app — GNU GPL version 3 (fork of https://github.com/YuriPlanet/vera20k)
   Fork:    https://github.com/yeungtuzi/vera20k
-  Branch:  feature/offline-trainer
+  Branch:  ${VERA_BRANCH}
   Commit:  ${COMMIT}
-  Source:  Source/vera20k-trainer-${COMMIT}-source.tar.gz (included in this DMG)
-  Build:   cd vera20k-trainer-${COMMIT} && cargo build --release --bin vera20k
+  Source:  Source/vera20k-${COMMIT}-source.tar.gz (included in this DMG)
+  Build:   cd vera20k-${COMMIT} && cargo build --release --bin vera20k
 
 The VERA20K binary is distributed under GPLv3; its complete corresponding
 source is included in the Source/ folder and at the fork above. No game assets

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds VERA20K.app from our GPLv3 fork (feature/offline-trainer).
+# Builds VERA20K.app from our GPLv3 fork (v0.5.0 upstream base; the trainer
+# is upstream's native cheat console now, enabled by spawn.ini OfflineCheats).
 #   VERA20K_SRC=~/vscode/vera20k ./scripts/macos/build-vera20k-app.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

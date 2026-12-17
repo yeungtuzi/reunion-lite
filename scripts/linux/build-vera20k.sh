@@ -10,6 +10,7 @@
 #   VERA20K_PREFIX=~/.local ...               # custom install prefix
 set -eu
 REPO=${VERA20K_REPO:-https://github.com/yeungtuzi/vera20k.git}
+REF=${VERA20K_REF:-main}
 SRC=${VERA20K_SRC:-$HOME/vera20k}
 PREFIX=${VERA20K_PREFIX:-$HOME/.local}
 
@@ -20,11 +21,11 @@ command -v cargo >/dev/null 2>&1 || {
 
 if [ -d "$SRC/.git" ]; then
     echo "Updating $SRC from $REPO"
-    git -C "$SRC" fetch --depth=1 origin main
-    git -C "$SRC" reset --hard origin/main
+    git -C "$SRC" fetch --depth=1 origin "$REF"
+    git -C "$SRC" reset --hard "origin/$REF"
 else
     echo "Cloning $REPO into $SRC"
-    git clone --depth=1 "$REPO" "$SRC"
+    git clone --depth=1 -b "$REF" "$REPO" "$SRC"
 fi
 
 echo "Building (release)…"

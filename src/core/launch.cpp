@@ -152,6 +152,10 @@ std::string SpawnText(const Mission& m, const LaunchPlan& plan, const LaunchOpti
     // store the native direction (0 = fastest).
     int nativeSpeed = 6 - (options.gameSpeed < 0 ? 0 : options.gameSpeed > 6 ? 6 : options.gameSpeed);
     out += "GameSpeed=" + std::to_string(nativeSpeed) + "\r\n";
+    // VERA 0.5.0's native cheat console opens for offline launches when
+    // [Settings] OfflineCheats is present (it replaces our retired trainer).
+    // gamemd ignores the key; only VERA reads it.
+    out += "OfflineCheats=True\r\n";
     out += "Game=" + game + "\r\n";
     out += "Mission=" + m.path + "\r\n";
     out += "Ra2Mode=False\r\n";
